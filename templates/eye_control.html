@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Eye Control - Complete Website</title>
-    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="/static/socket.io.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -703,41 +703,27 @@
     <button class="emergency-btn" onclick="emergency()">🚨<br>HELP</button>
     
     <script>
-        const socket = io('http://localhost:5001');
         const cursor = document.getElementById('eye-cursor');
         let currentHoverElement = null;
         let hoverStartTime = 0;
         const HOVER_THRESHOLD = 1500;
-        
-        socket.on('gaze', (data) => {
-            const x = data.x * window.innerWidth;
-            const y = data.y * window.innerHeight;
-            cursor.style.left = x + 'px';
-            cursor.style.top = y + 'px';
-            
-            // Auto-scroll based on cursor position
-            const scrollThreshold = 100; // pixels from edge
+        let cursorX = window.innerWidth / 2;
+        let cursorY = window.innerHeight / 2;
+
+        function updateCursor(x, y) {
+            cursorX = Math.max(0, Math.min(window.innerWidth, x));
+            cursorY = Math.max(0, Math.min(window.innerHeight, y));
+            cursor.style.left = cursorX + 'px';
+            cursor.style.top = cursorY + 'px';
+
+            const scrollThreshold = 100;
             const scrollSpeed = 15;
-            
-            // Scroll down when cursor near bottom
-            if (y > window.innerHeight - scrollThreshold) {
-                window.scrollBy(0, scrollSpeed);
-            }
-            // Scroll up when cursor near top
-            else if (y < scrollThreshold) {
-                window.scrollBy(0, -scrollSpeed);
-            }
-            
-            // Scroll right when cursor near right edge
-            if (x > window.innerWidth - scrollThreshold) {
-                window.scrollBy(scrollSpeed, 0);
-            }
-            // Scroll left when cursor near left edge
-            else if (x < scrollThreshold) {
-                window.scrollBy(-scrollSpeed, 0);
-            }
-            
-            const element = document.elementFromPoint(x, y);
+            if (cursorY > window.innerHeight - scrollThreshold) window.scrollBy(0, scrollSpeed);
+            else if (cursorY < scrollThreshold) window.scrollBy(0, -scrollSpeed);
+            if (cursorX > window.innerWidth - scrollThreshold) window.scrollBy(scrollSpeed, 0);
+            else if (cursorX < scrollThreshold) window.scrollBy(-scrollSpeed, 0);
+
+            const element = document.elementFromPoint(cursorX, cursorY);
             if (element && (element.tagName === 'BUTTON' || element.classList.contains('card'))) {
                 if (element !== currentHoverElement) {
                     currentHoverElement = element;
@@ -752,17 +738,62 @@
                 currentHoverElement = null;
                 cursor.classList.remove('hovering');
             }
+        }
+
+        // --- DESKTOP: follow mouse ---
+        document.addEventListener('mousemove', (e) => {
+            updateCursor(e.clientX, e.clientY);
         });
-        
-        socket.on('blink', (data) => {
-            document.getElementById('blink-count').textContent = data.count;
-            
-            if (currentHoverElement) {
-                currentHoverElement.click();
-                currentHoverElement = null;
-                cursor.classList.remove('hovering');
+
+        // --- MOBILE: use device orientation (gyroscope) ---
+        let baseAlpha = null, baseBeta = null;
+        function requestOrientationPermission() {
+            if (typeof DeviceOrientationEvent !== 'undefined' &&
+                typeof DeviceOrientationEvent.requestPermission === 'function') {
+                // iOS 13+ requires permission
+                DeviceOrientationEvent.requestPermission()
+                    .then(state => { if (state === 'granted') startOrientation(); })
+                    .catch(console.error);
+            } else {
+                startOrientation();
             }
-        });
+        }
+
+        function startOrientation() {
+            window.addEventListener('deviceorientation', (e) => {
+                if (baseAlpha === null) { baseAlpha = e.alpha; baseBeta = e.beta; }
+                const deltaX = (e.alpha - baseAlpha) * (window.innerWidth / 90);
+                const deltaY = (e.beta - baseBeta) * (window.innerHeight / 90);
+                updateCursor(window.innerWidth / 2 + deltaX, window.innerHeight / 2 + deltaY);
+            });
+        }
+
+        // --- MOBILE: touch drag also moves cursor ---
+        document.addEventListener('touchmove', (e) => {
+            const t = e.touches[0];
+            updateCursor(t.clientX, t.clientY);
+        }, { passive: true });
+
+        // Try to connect to local Flask server if available (local use)
+        try {
+            const socket = io('http://localhost:5001', { timeout: 3000 });
+            socket.on('gaze', (data) => {
+                updateCursor(data.x * window.innerWidth, data.y * window.innerHeight);
+            });
+            socket.on('blink', (data) => {
+                document.getElementById('blink-count').textContent = data.count;
+                if (currentHoverElement) {
+                    currentHoverElement.click();
+                    currentHoverElement = null;
+                    cursor.classList.remove('hovering');
+                }
+            });
+        } catch(e) {}
+
+        // Start gyroscope on mobile
+        if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+            requestOrientationPermission();
+        }
         
         document.querySelectorAll('.nav-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -851,10 +882,6 @@
                         <div style="border-radius:15px; overflow:hidden; box-shadow:0 4px 15px rgba(0,0,0,0.2);">
                             <img src="/lotus.jpg" style="width:100%;height:200px;object-fit:cover;display:block;">
                             <div style="text-align:center;padding:8px;background:#fff;font-weight:bold;color:#667eea;">Lotus</div>
-                        </div>
-                        <!--<div style="border-radius:15px; overflow:hidden; box-shadow:0 4px 15px rgba(0,0,0,0.2);">
-                            <img src="/plant.png" style="width:100%;height:200px;object-fit:cover;display:block;">
-                            <div style="text-align:center;padding:8px;background:#fff;font-weight:bold;color:#667eea;">Plant</div>-->
                         </div>
                     </div>`,
                 animals: `<h3 style="color: #667eea; margin-bottom: 20px;">🐾 Cute Animals</h3>
