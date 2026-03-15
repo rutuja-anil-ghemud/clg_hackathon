@@ -1,3 +1,6 @@
 opencv-python
+dlib
 pyautogui
 numpy
+imutils
+pynput

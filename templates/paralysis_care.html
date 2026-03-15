@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paralysis Care Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        header {
+            background: rgba(255,255,255,0.97);
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        header h1 {
+            color: #667eea;
+            font-size: 2.8em;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #764ba2;
+            font-size: 1.2em;
+        }
+
+        nav {
+            background: rgba(255,255,255,0.9);
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid rgba(102,126,234,0.2);
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            font-size: 1em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(102,126,234,0.3);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102,126,234,0.5);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #f093fb, #764ba2);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            color: white;
+            font-size: 2em;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 5px solid #667eea;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+        }
+
+        .card h3 {
+            color: #667eea;
+            font-size: 1.3em;
+            margin-bottom: 12px;
+        }
+
+        .card p, .card li {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1em;
+        }
+
+        .card ul { padding-left: 18px; }
+
+        .highlight-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-left: none;
+        }
+
+        .highlight-card h3, .highlight-card p, .highlight-card li {
+            color: white;
+        }
+
+        .emergency-card {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-left: none;
+        }
+
+        .emergency-card h3, .emergency-card p {
+            color: white;
+        }
+
+        .tip-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .tip-box h3 { color: #856404; margin-bottom: 8px; }
+        .tip-box p  { color: #856404; line-height: 1.7; }
+
+        .exercise-step {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 { color: #667eea; margin-bottom: 5px; font-size: 1.1em; }
+        .step-content p  { color: #555; line-height: 1.6; }
+
+        .contact-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-top: 4px solid #667eea;
+        }
+
+        .contact-card .icon { font-size: 2.5em; margin-bottom: 10px; }
+        .contact-card h3   { color: #667eea; margin-bottom: 8px; }
+        .contact-card p    { color: #555; font-size: 1em; }
+        .contact-card .number { color: #764ba2; font-size: 1.3em; font-weight: bold; margin-top: 8px; }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 22px;
+            background: rgba(255,255,255,0.25);
+            color: white;
+            border: 2px solid white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover { background: rgba(255,255,255,0.4); }
+
+        .progress-bar-wrap {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 12px;
+            margin: 8px 0 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #667eea, #f093fb);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🏥 Paralysis Care Guide</h1>
+        <p>Comprehensive support for patients, caregivers & families</p>
+    </header>
+
+    <nav>
+        <button class="nav-btn active" onclick="showSection('overview')">🏠 Overview</button>
+        <button class="nav-btn" onclick="showSection('daily-care')">🛁 Daily Care</button>
+        <button class="nav-btn" onclick="showSection('exercises')">💪 Exercises</button>
+        <button class="nav-btn" onclick="showSection('nutrition')">🥗 Nutrition</button>
+        <button class="nav-btn" onclick="showSection('mental-health')">🧠 Mental Health</button>
+        <button class="nav-btn" onclick="showSection('emergency')">🚨 Emergency</button>
+    </nav>
+
+    <div class="container">
+
+        <!-- OVERVIEW -->
+        <div id="overview" class="section active">
+            <a href="/" class="back-btn">← Back to Eye Control</a>
+            <h2 class="section-title">🏠 Overview</h2>
+            <div class="tip-box">
+                <h3>💡 Important Note</h3>
+                <p>Paralysis care requires patience, consistency, and a positive mindset. Every small improvement is a victory worth celebrating. You are not alone in this journey.</p>
+            </div>
+            <div class="card-grid">
+                <div class="card highlight-card">
+                    <h3>🌟 What is Paralysis?</h3>
+                    <p>Paralysis is the loss of muscle function in part of the body. It can be caused by stroke, spinal cord injury, nerve damage, or other medical conditions. With proper care, many patients see significant improvement.</p>
+                </div>
+                <div class="card">
+                    <h3>📋 Types of Paralysis</h3>
+                    <ul>
+                        <li>Monoplegia – one limb affected</li>
+                        <li>Hemiplegia – one side of body</li>
+                        <li>Paraplegia – lower body affected</li>
+                        <li>Quadriplegia – all four limbs</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🎯 Recovery Goals</h3>
+                    <ul>
+                        <li>Regain maximum independence</li>
+                        <li>Prevent complications</li>
+                        <li>Improve quality of life</li>
+                        <li>Strengthen remaining muscles</li>
+                        <li>Maintain mental wellbeing</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>📈 Recovery Progress</h3>
+                    <p>Mobility</p>
+                    <div class="progress-bar-wrap"><div class="progress-bar" style="width:60%"></div></div>
+                    <p>Strength</p>
+                    <div class="progress-bar-wrap"><div class="progress-bar" style="width:45%"></div></div>
+                    <p>Independence</p>
+                    <div class="progress-bar-wrap"><div class="progress-bar" style="width:70%"></div></div>
+                </div>
+                <div class="card">
+                    <h3>👨‍⚕️ Care Team</h3>
+                    <ul>
+                        <li>Neurologist / Physician</li>
+                        <li>Physiotherapist</li>
+                        <li>Occupational Therapist</li>
+                        <li>Speech Therapist</li>
+                        <li>Psychologist / Counselor</li>
+                        <li>Nutritionist</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>⏰ Daily Routine</h3>
+                    <ul>
+                        <li>Morning – exercises & hygiene</li>
+                        <li>Midday – therapy sessions</li>
+                        <li>Afternoon – rest & nutrition</li>
+                        <li>Evening – light activity</li>
+                        <li>Night – proper sleep position</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- DAILY CARE -->
+        <div id="daily-care" class="section">
+            <h2 class="section-title">🛁 Daily Care</h2>
+            <div class="tip-box">
+                <h3>💡 Caregiver Tip</h3>
+                <p>Consistency in daily care prevents complications like bedsores, infections, and muscle contractures. Always involve the patient in decisions to maintain their dignity and independence.</p>
+            </div>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>🛏️ Positioning & Turning</h3>
+                    <ul>
+                        <li>Reposition every 2 hours to prevent bedsores</li>
+                        <li>Use pillows to support limbs</li>
+                        <li>Keep heels elevated off the bed</li>
+                        <li>Maintain proper spinal alignment</li>
+                        <li>Use pressure-relief mattress</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🚿 Personal Hygiene</h3>
+                    <ul>
+                        <li>Daily sponge bath or assisted shower</li>
+                        <li>Oral hygiene twice daily</li>
+                        <li>Keep skin clean and moisturized</li>
+                        <li>Regular nail trimming</li>
+                        <li>Hair care and grooming</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🩺 Skin Care</h3>
+                    <ul>
+                        <li>Check skin daily for redness or sores</li>
+                        <li>Apply moisturizer to dry areas</li>
+                        <li>Keep skin dry in folds</li>
+                        <li>Treat wounds immediately</li>
+                        <li>Use barrier cream if needed</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🚽 Bladder & Bowel Care</h3>
+                    <ul>
+                        <li>Maintain regular toilet schedule</li>
+                        <li>Adequate fluid intake (2L/day)</li>
+                        <li>High-fiber diet for bowel health</li>
+                        <li>Catheter care if applicable</li>
+                        <li>Monitor for infections</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>💊 Medication Management</h3>
+                    <ul>
+                        <li>Take medications on time</li>
+                        <li>Keep a medication log</li>
+                        <li>Never skip prescribed doses</li>
+                        <li>Report side effects to doctor</li>
+                        <li>Store medicines properly</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>😴 Sleep & Rest</h3>
+                    <ul>
+                        <li>Aim for 7–9 hours of sleep</li>
+                        <li>Maintain consistent sleep schedule</li>
+                        <li>Proper pillow support for neck</li>
+                        <li>Keep room cool and dark</li>
+                        <li>Avoid screens before bedtime</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXERCISES -->
+        <div id="exercises" class="section">
+            <h2 class="section-title">💪 Rehabilitation Exercises</h2>
+            <div class="tip-box">
+                <h3>⚠️ Before You Start</h3>
+                <p>Always consult your physiotherapist before starting any exercise. Stop immediately if you feel pain. Start slow and gradually increase intensity.</p>
+            </div>
+
+            <div class="exercise-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>🙆 Passive Range of Motion</h4>
+                    <p>Caregiver gently moves each joint through its full range. Do each joint 10 times, twice daily. Prevents stiffness and maintains joint flexibility.</p>
+                </div>
+            </div>
+            <div class="exercise-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>✋ Hand & Finger Exercises</h4>
+                    <p>Open and close fist slowly. Spread fingers wide, hold 5 seconds. Squeeze a soft ball. Repeat 15 times each hand. Improves grip strength.</p>
+                </div>
+            </div>
+            <div class="exercise-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>💪 Arm Raises</h4>
+                    <p>Lift arms forward and upward as far as comfortable. Hold 3 seconds. Lower slowly. Repeat 8–10 times. Strengthens shoulder muscles.</p>
+                </div>
+            </div>
+            <div class="exercise-step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h4>🦵 Leg Lifts</h4>
+                    <p>While lying down, lift one leg 6 inches off bed. Hold 5 seconds. Lower slowly. Alternate legs. Repeat 10 times each. Strengthens hip flexors.</p>
+                </div>
+            </div>
+            <div class="exercise-step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h4>👣 Ankle Pumps & Circles</h4>
+                    <p>Flex foot up and down (pumps). Then rotate ankle clockwise and counter-clockwise. 10 repetitions each direction. Improves circulation.</p>
+                </div>
+            </div>
+            <div class="exercise-step">
+                <div class="step-number">6</div>
+                <div class="step-content">
+                    <h4>🫁 Deep Breathing</h4>
+                    <p>Inhale deeply through nose for 4 counts. Hold for 4 counts. Exhale slowly through mouth for 6 counts. Repeat 5–10 times. Improves lung capacity.</p>
+                </div>
+            </div>
+            <div class="exercise-step">
+                <div class="step-number">7</div>
+                <div class="step-content">
+                    <h4>🙆 Neck Exercises</h4>
+                    <p>Slowly turn head left, hold 5 seconds. Return to center. Turn right, hold 5 seconds. Tilt ear to shoulder each side. Repeat 5 times. Reduces neck stiffness.</p>
+                </div>
+            </div>
+            <div class="exercise-step">
+                <div class="step-number">8</div>
+                <div class="step-content">
+                    <h4>🧘 Sitting Balance (if able)</h4>
+                    <p>Sit at edge of bed with support. Hold position for 30 seconds. Gradually increase to 2 minutes. Builds core strength and balance.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NUTRITION -->
+        <div id="nutrition" class="section">
+            <h2 class="section-title">🥗 Nutrition Guide</h2>
+            <div class="tip-box">
+                <h3>💡 Nutrition Tip</h3>
+                <p>Good nutrition speeds recovery, prevents infections, heals wounds faster, and maintains energy levels. Consult a dietitian for a personalized meal plan.</p>
+            </div>
+            <div class="card-grid">
+                <div class="card highlight-card">
+                    <h3>💧 Hydration</h3>
+                    <p>Drink at least 8–10 glasses of water daily. Proper hydration prevents urinary infections, constipation, and pressure sores. Avoid sugary drinks.</p>
+                </div>
+                <div class="card">
+                    <h3>🥩 Protein Foods</h3>
+                    <ul>
+                        <li>Eggs – muscle repair</li>
+                        <li>Chicken / Fish – lean protein</li>
+                        <li>Lentils & beans – plant protein</li>
+                        <li>Paneer / Tofu – calcium + protein</li>
+                        <li>Milk & yogurt – bone health</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🥦 Vegetables & Fruits</h3>
+                    <ul>
+                        <li>Spinach – iron & vitamins</li>
+                        <li>Carrots – vitamin A</li>
+                        <li>Bananas – potassium</li>
+                        <li>Oranges – vitamin C, immunity</li>
+                        <li>Berries – antioxidants</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🌾 Carbohydrates</h3>
+                    <ul>
+                        <li>Brown rice – sustained energy</li>
+                        <li>Oats – fiber & heart health</li>
+                        <li>Whole wheat bread</li>
+                        <li>Sweet potato – vitamins</li>
+                        <li>Avoid refined sugar & white flour</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🚫 Foods to Avoid</h3>
+                    <ul>
+                        <li>Excess salt – raises blood pressure</li>
+                        <li>Fried & oily foods</li>
+                        <li>Alcohol & smoking</li>
+                        <li>Processed & packaged foods</li>
+                        <li>Excess caffeine</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🍽️ Meal Schedule</h3>
+                    <ul>
+                        <li>Breakfast – 7:00–8:00 AM</li>
+                        <li>Mid-morning snack – 10:30 AM</li>
+                        <li>Lunch – 12:30–1:30 PM</li>
+                        <li>Evening snack – 4:00 PM</li>
+                        <li>Dinner – 7:00–8:00 PM</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- MENTAL HEALTH -->
+        <div id="mental-health" class="section">
+            <h2 class="section-title">🧠 Mental Health & Wellbeing</h2>
+            <div class="tip-box">
+                <h3>💜 Remember</h3>
+                <p>Mental health is just as important as physical health. Depression and anxiety are common after paralysis. Seeking help is a sign of strength, not weakness.</p>
+            </div>
+            <div class="card-grid">
+                <div class="card highlight-card">
+                    <h3>🌟 Stay Positive</h3>
+                    <p>Focus on what you CAN do, not what you can't. Celebrate every small victory. Your attitude is your greatest strength. Recovery is a journey, not a race.</p>
+                </div>
+                <div class="card">
+                    <h3>🧘 Relaxation Techniques</h3>
+                    <ul>
+                        <li>Deep breathing exercises</li>
+                        <li>Guided meditation (10 min/day)</li>
+                        <li>Progressive muscle relaxation</li>
+                        <li>Listening to calming music</li>
+                        <li>Visualization of peaceful places</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>👨‍👩‍👧 Social Connection</h3>
+                    <ul>
+                        <li>Stay connected with family & friends</li>
+                        <li>Join paralysis support groups</li>
+                        <li>Video calls with loved ones</li>
+                        <li>Share feelings openly</li>
+                        <li>Accept help graciously</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🎨 Engaging Activities</h3>
+                    <ul>
+                        <li>Reading books or audiobooks</li>
+                        <li>Watching favorite movies/shows</li>
+                        <li>Drawing or painting</li>
+                        <li>Puzzles & brain games</li>
+                        <li>Learning new skills online</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>⚠️ Warning Signs</h3>
+                    <ul>
+                        <li>Persistent sadness or crying</li>
+                        <li>Loss of interest in activities</li>
+                        <li>Sleep disturbances</li>
+                        <li>Feeling hopeless or worthless</li>
+                        <li>Withdrawing from people</li>
+                    </ul>
+                    <p style="margin-top:10px; color:#e74c3c; font-weight:bold;">→ Seek professional help immediately</p>
+                </div>
+                <div class="card">
+                    <h3>💪 Motivational Affirmations</h3>
+                    <ul>
+                        <li>"I am stronger than my challenges"</li>
+                        <li>"Every day I am getting better"</li>
+                        <li>"I am loved and supported"</li>
+                        <li>"My progress inspires others"</li>
+                        <li>"I choose hope and healing"</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- EMERGENCY -->
+        <div id="emergency" class="section">
+            <h2 class="section-title">🚨 Emergency Contacts & Info</h2>
+            <div class="tip-box">
+                <h3>⚠️ When to Call Emergency</h3>
+                <p>Call immediately if patient has sudden difficulty breathing, chest pain, high fever, severe pressure sore, loss of consciousness, or sudden worsening of condition.</p>
+            </div>
+            <div class="card-grid">
+                <div class="contact-card">
+                    <div class="icon">📞</div>
+                    <h3>Primary Helpline</h3>
+                    <p>24/7 Care Support</p>
+                    <div class="number">7972050922</div>
+                </div>
+                <div class="contact-card">
+                    <div class="icon">📱</div>
+                    <h3>Secondary Contact</h3>
+                    <p>Emergency Backup</p>
+                    <div class="number">9604691680</div>
+                </div>
+                <div class="contact-card">
+                    <div class="icon">📧</div>
+                    <h3>Email Support</h3>
+                    <p>Non-urgent queries</p>
+                    <div class="number" style="font-size:1em;">rutujaghemud6@gmail.com</div>
+                </div>
+                <div class="contact-card">
+                    <div class="icon">🚑</div>
+                    <h3>Ambulance</h3>
+                    <p>National Emergency</p>
+                    <div class="number">108</div>
+                </div>
+                <div class="card emergency-card">
+                    <h3>🆘 Emergency Steps</h3>
+                    <p>1. Stay calm and assess the situation<br>
+                    2. Call emergency number immediately<br>
+                    3. Do not move patient if spinal injury suspected<br>
+                    4. Keep airway clear<br>
+                    5. Monitor breathing and pulse<br>
+                    6. Stay with patient until help arrives</p>
+                </div>
+                <div class="card">
+                    <h3>🏥 Nearby Hospitals</h3>
+                    <ul>
+                        <li>Keep a list of nearby hospitals</li>
+                        <li>Know the fastest route</li>
+                        <li>Keep patient records ready</li>
+                        <li>Carry medication list always</li>
+                        <li>Have insurance documents handy</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
